@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌸 狸的减脂工作台 🐱</title>
+    <!-- Chart.js 引入图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #FFF5F7;
+            --card-bg: #FFFFFF;
+            --primary-pink: #FF85A1;
+            --soft-pink: #FFB6C1;
+            --accent-purple: #B19FFB;
+            --cream-bg: #FFF0F3;
+            --text-main: #5A4A4E;
+            --text-light: #9E8A8F;
+            --shadow: 0 8px 20px rgba(255, 182, 193, 0.25);
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Quicksand", sans-serif;
+            color: var(--text-main);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#FFE3E8 1px, transparent 1px);
+            background-size: 20px 20px;
+            padding-bottom: 50px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #FFB6C1, #B19FFB);
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 4px 15px rgba(255, 133, 161, 0.3);
+        }
+
+        header h1 {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #FFF0F3;
+            font-size: 0.9rem;
+        }
+
+        /* 导航栏 */
+        nav {
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+            background: white;
+            margin: -20px 15px 20px 15px;
+            padding: 8px;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            scrollbar-width: none;
+        }
+
+        nav::-webkit-scrollbar { display: none; }
+
+        .nav-btn {
+            flex: 0 0 auto;
+            padding: 8px 16px;
+            margin: 0 4px;
+            border: none;
+            background: transparent;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-light);
+        }
+
+        .nav-btn.active {
+            background: var(--primary-pink);
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 133, 161, 0.4);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 卡片通用样式 */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid #FFEAEF;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-pink);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 表单与输入框 */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            padding: 10px;
+            border: 1.5px solid #FFD1DC;
+            border-radius: 12px;
+            outline: none;
+            background: #FFFBFB;
+            font-size: 0.9rem;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-pink);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-pink), #FF9A9E);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            box-shadow: 0 4px 12px rgba(255, 133, 161, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        /* 进度条 */
+        .progress-bar-bg {
+            background: #FFE3E8;
+            height: 16px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #FF85A1, #B19FFB);
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* 首页网格卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: var(--cream-bg);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card .val {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary-pink);
+            margin: 5px 0;
+        }
+
+        .stat-card .lbl {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* 成就徽章 */
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            text-align: center;
+        }
+
+        .badge-item {
+            background: #FFF;
+            border: 2px dashed #FFD1DC;
+            border-radius: 15px;
+            padding: 15px 5px;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+
+        .badge-item.unlocked {
+            border: 2px solid var(--primary-pink);
+            background: #FFF0F3;
+            opacity: 1;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(255, 133, 161, 0.2);
+        }
+
+        .badge-icon { font-size: 2rem; margin-bottom: 5px; }
+        .badge-name { font-size: 0.75rem; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌸 狸的减脂工作台 🍓</h1>
+        <p>“退出微胖界...退出微胖界...”</p>
+    </header>
+
+    <nav>
+        <button class="nav-btn active" onclick="switchTab('home')">🏠 首页</button>
+        <button class="nav-btn" onclick="switchTab('body')">📊 身体数据</button>
+        <button class="nav-btn" onclick="switchTab('daily')">📝 每日打卡</button>
+        <button class="nav-btn" onclick="switchTab('workout')">🏃 运动记录</button>
+        <button class="nav-btn" onclick="switchTab('goals')">🎯 减脂目标</button>
+        <button class="nav-btn" onclick="switchTab('shape')">💃 体型分析</button>
+        <button class="nav-btn" onclick="switchTab('analysis')">💡 建议与周报</button>
+        <button class="nav-btn" onclick="switchTab('rewards')">🏆 打卡成就</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- 1. 首页模块 -->
+        <div id="home" class="tab-content active">
+            <div class="card">
+                <div class="card-title">✨ 狸的减脂进度总览</div>
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                    <span>当前体重：<b id="home-current-weight">--</b> kg</span>
+                    <span>目标体重：<b id="home-target-weight">--</b> kg</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="home-progress-bar" class="progress-bar-fill"></div>
+                </div>
+                <p style="text-align:right; font-size:0.8rem; color:var(--text-light);" id="home-progress-text">目标完成度：0%</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="lbl">🔥 连续打卡</div>
+                    <div class="val" id="home-streak">0 天</div>
+                </div>
+                <div class="stat-card">
+                    <div class="lbl">📉 已掉秤</div>
+                    <div class="val" id="home-lost">0.0 kg</div>
+                </div>
+                <div class="stat-card">
+                    <div class="lbl">💧 今日饮水</div>
+                    <div class="val" id="home-water">0 ml</div>
+                </div>
+                <div class="stat-card">
+                    <div class="lbl">🏋️ 周运动次数</div>
+                    <div class="val" id="home-workouts">0 次</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 15px;">
+                <div class="card-title">🍓 今日打卡小助手</div>
+                <p id="home-today-status" style="font-size:0.9rem; line-height:1.6; color:var(--text-main);">
+                    今天还没有记录打卡哦！快滚去填写【每日打卡】和【运动记录】吧～ 💕
+                </p>
+            </div>
+        </div>
+
+        <!-- 2. 身体数据模块 -->
+        <div id="body" class="tab-content">
+            <div class="card">
+                <div class="card-title">📝 身体数据记录</div>
+                <form id="bodyForm" class="form-grid">
+                    <div class="form-group">
+                        <label>日期</label>
+                        <input type="date" id="bodyDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>体重 (kg)</label>
+                        <input type="number" step="0.1" id="bodyWeight" placeholder="55.0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>体脂率 (%) (选填)</label>
+                        <input type="number" step="0.1" id="bodyFat" placeholder="24.0">
+                    </div>
+                    <div class="form-group">
+                        <label>腰围 (cm)</label>
+                        <input type="number" step="0.1" id="bodyWaist" placeholder="65">
+                    </div>
+                    <div class="form-group">
+                        <label>臀围 (cm)</label>
+                        <input type="number" step="0.1" id="bodyHip" placeholder="90">
+                    </div>
+                    <div class="form-group">
+                        <label>大腿围 (cm)</label>
+                        <input type="number" step="0.1" id="bodyThigh" placeholder="52">
+                    </div>
+                    <div class="form-group">
+                        <label>手臂围 (cm)</label>
+                        <input type="number" step="0.1" id="bodyArm" placeholder="24">
+                    </div>
+                </form>
+                <button class="btn" onclick="saveBodyData()">💾 保存身体数据</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📈 体重与围度变化曲线</div>
+                <canvas id="weightChart" style="max-height: 250px;"></canvas>
+            </div>
+        </div>
+
+        <!-- 3. 每日打卡模块 -->
+        <div id="daily" class="tab-content">
+            <div class="card">
+                <div class="card-title">🥗 每日饮食与状态打卡</div>
+                <form id="dailyForm">
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>打卡日期</label>
+                        <input type="date" id="dailyDate" required>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>早餐</label><input type="text" id="breakfast" placeholder="如：美式+鸡蛋+燕麦"></div>
+                        <div class="form-group"><label>午餐</label><input type="text" id="lunch" placeholder="如：煎鸡胸肉+西兰花+紫米饭"></div>
+                        <div class="form-group"><label>晚餐</label><input type="text" id="dinner" placeholder="如：虾仁沙拉"></div>
+                        <div class="form-group"><label>加餐</label><input type="text" id="snack" placeholder="如：蓝莓或无糖酸奶"></div>
+                    </div>
+                    
+                    <div class="form-grid" style="margin-top:12px;">
+                        <div class="form-group">
+                            <label>热量控制</label>
+                            <select id="calorieControl">
+                                <option value="完美控制">✨ 完美控制</option>
+                                <option value="稍微超标">🍩 稍微超标</option>
+                                <option value="放纵餐">🍕 放纵餐日</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>今日饮水量 (ml)</label>
+                            <input type="number" id="waterIntake" value="1500" step="100">
+                        </div>
+                    </div>
+
+                    <div style="margin-top:10px;">
+                        <button type="button" class="btn" style="background:#B19FFB; margin-top:5px;" onclick="addWater(250)">🥤 一键喝水 +250ml</button>
+                    </div>
+
+                    <div class="card-title" style="margin-top:20px;">🌙 睡眠与精神状态</div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>睡眠时长 (小时)</label><input type="number" step="0.5" id="sleepHours" placeholder="7.5"></div>
+                        <div class="form-group">
+                            <label>心情/精神评分</label>
+                            <select id="moodScore">
+                                <option value="5">🌟 状态棒棒 (5分)</option>
+                                <option value="4">😊 良好 (4分)</option>
+                                <option value="3">😐 平稳 (3分)</option>
+                                <option value="2">😮‍💨 略疲惫 (2分)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" class="btn" onclick="saveDailyLog()">🌸 完成今日打卡</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 4. 运动记录模块 -->
+        <div id="workout" class="tab-content">
+            <div class="card">
+                <div class="card-title">🏃‍♀️ 运动打卡</div>
+                <form id="workoutForm" class="form-grid">
+                    <div class="form-group">
+                        <label>日期</label>
+                        <input type="date" id="workoutDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>运动类型</label>
+                        <select id="workoutType">
+                            <option value="有氧">🏃 有氧运动</option>
+                            <option value="力量">🏋️ 力量训练</option>
+                            <option value="拉伸/瑜伽">🧘 瑜伽/拉伸</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>具体项目/动作</label>
+                        <input type="text" id="workoutName" placeholder="如：跑步 / 臀腿训练">
+                    </div>
+                    <div class="form-group">
+                        <label>时长 (分钟)</label>
+                        <input type="number" id="workoutDuration" placeholder="45">
+                    </div>
+                    <div class="form-group">
+                        <label>消耗热量 (kcal)</label>
+                        <input type="number" id="workoutCalories" placeholder="250">
+                    </div>
+                </form>
+                <button class="btn" onclick="saveWorkout()">💪 打卡运动记录</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📊 本周运动统计</div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="lbl">累计运动</div><div class="val" id="stat-workout-count">0 次</div></div>
+                    <div class="stat-card"><div class="lbl">总时长</div><div class="val" id="stat-workout-time">0 分钟</div></div>
+                    <div class="stat-card"><div class="lbl">总消耗</div><div class="val" id="stat-workout-cal">0 kcal</div></div>
+                    <div class="stat-card"><div class="lbl">有氧/力量比</div><div class="val" id="stat-workout-ratio">0 : 0</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 减脂目标管理模块 -->
+        <div id="goals" class="tab-content">
+            <div class="card">
+                <div class="card-title">🎯 设置减脂目标</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>初始体重 (kg)</label><input type="number" step="0.1" id="startWeight" placeholder="60.0"></div>
+                    <div class="form-group"><label>目标体重 (kg)</label><input type="number" step="0.1" id="targetWeightInput" placeholder="50.0"></div>
+                    <div class="form-group"><label>目标达成日期</label><input type="date" id="targetDate"></div>
+                </div>
+                <button class="btn" onclick="saveGoals()">🎀 保存目标设置</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">⏳ 减脂倒计时与进度</div>
+                <p id="goalDaysText" style="margin-bottom:10px; font-size:0.95rem;">距离目标设定时间还有：<b>--</b> 天</p>
+                <p id="goalWeightText" style="font-size:0.95rem;">还需减重：<b>--</b> kg</p>
+            </div>
+        </div>
+
+        <!-- 6. 体型塑造分析模块 -->
+        <div id="shape" class="tab-content">
+            <div class="card">
+                <div class="card-title">💃 腰臀比与曲线塑造分析</div>
+                <p style="font-size:0.85rem; color:var(--text-light); margin-bottom:15px;">根据你最新记录的腰围与臀围自动评估：</p>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="lbl">最新腰臀比 (WHR)</div><div class="val" id="whr-val">--</div></div>
+                    <div class="stat-card"><div class="lbl">体型评估</div><div class="val" id="whr-status" style="font-size:1.1rem;">等待记录</div></div>
+                </div>
+                <p id="shape-advice" style="margin-top:15px; font-size:0.9rem; line-height:1.6; color:var(--text-main);">
+                    💡 提示：女性理想腰臀比通常在 0.7 - 0.85 之间。若腰臀比改善，说明内脏脂肪减少，腹部线条塑造效果极佳！
+                </p>
+            </div>
+        </div>
+
+        <!-- 7. 数据分析与建议模块 -->
+        <div id="analysis" class="tab-content">
+            <div class="card">
+                <div class="card-title">💡 狸的小助手减脂周报分析</div>
+                <div id="ai-report" style="font-size:0.9rem; line-height:1.8;">
+                    正在分析你的最近打卡数据... 请确保已记录至少一次身体数据与打卡记录哦！🌸
+                </div>
+                <button class="btn" style="background:#B19FFB;" onclick="generateReport()">🔄 重新生成减脂建议</button>
+            </div>
+        </div>
+
+        <!-- 8. 打卡激励与成就 -->
+        <div id="rewards" class="tab-content">
+            <div class="card">
+                <div class="card-title">🏆 减脂成就徽章</div>
+                <div class="badge-grid">
+                    <div class="badge-item" id="badge-streak-3"><div class="badge-icon">🌱</div><div class="badge-name">坚持3天打卡</div></div>
+                    <div class="badge-item" id="badge-streak-7"><div class="badge-icon">🌸</div><div class="badge-name">连续打卡7天</div></div>
+                    <div class="badge-item" id="badge-lost-1"><div class="badge-icon">🎉</div><div class="badge-name">成功掉秤 1kg</div></div>
+                    <div class="badge-item" id="badge-lost-3"><div class="badge-icon">👑</div><div class="badge-name">成功掉秤 3kg</div></div>
+                    <div class="badge-item" id="badge-workout-5"><div class="badge-icon">🏋️‍♀️</div><div class="badge-name">运动满 5 次</div></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ------------------ 数据持久化与初始化 ------------------
+        let appData = {
+            goals: { start: 60, target: 50, date: '' },
+            bodyLogs: [],
+            dailyLogs: [],
+            workoutLogs: []
+        };
+
+        function loadData() {
+            const saved = localStorage.getItem('li_fat_loss_data');
+            if (saved) {
+                appData = JSON.parse(saved);
+            }
+            // 预设今天日期
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bodyDate').value = today;
+            document.getElementById('dailyDate').value = today;
+            document.getElementById('workoutDate').value = today;
+
+            updateAllViews();
+        }
+
+        function saveData() {
+            localStorage.setItem('li_fat_loss_data', JSON.stringify(appData));
+            updateAllViews();
+        }
+
+        // ------------------ 视图切换 ------------------
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabId === 'body') renderChart();
+            if (tabId === 'analysis') generateReport();
+        }
+
+        // ------------------ 模块 1 & 首页逻辑 ------------------
+        function updateAllViews() {
+            // 获取最新身体记录
+            const latestBody = appData.bodyLogs.length > 0 ? appData.bodyLogs[appData.bodyLogs.length - 1] : null;
+            const currentWeight = latestBody ? parseFloat(latestBody.weight) : appData.goals.start;
+            const startWeight = parseFloat(appData.goals.start) || 60;
+            const targetWeight = parseFloat(appData.goals.target) || 50;
+
+            // 计算进度
+            const totalToLose = startWeight - targetWeight;
+            const lost = startWeight - currentWeight;
+            let progressPct = totalToLose > 0 ? Math.min(Math.max((lost / totalToLose) * 100, 0), 100) : 0;
+
+            // 首页刷新
+            document.getElementById('home-current-weight').innerText = currentWeight.toFixed(1);
+            document.getElementById('home-target-weight').innerText = targetWeight.toFixed(1);
+            document.getElementById('home-progress-bar').style.width = progressPct.toFixed(1) + '%';
+            document.getElementById('home-progress-text').innerText = `目标完成度：${progressPct.toFixed(1)}%`;
+            document.getElementById('home-lost').innerText = (lost > 0 ? lost : 0).toFixed(1) + ' kg';
+
+            // 计算连续打卡天数
+            const streak = calculateStreak();
+            document.getElementById('home-streak').innerText = streak + ' 天';
+
+            // 今日饮水
+            const today = new Date().toISOString().split('T')[0];
+            const todayDaily = appData.dailyLogs.find(l => l.date === today);
+            document.getElementById('home-water').innerText = (todayDaily ? todayDaily.water : 0) + ' ml';
+
+            // 本周运动
+            const weeklyWorkouts = appData.workoutLogs.filter(w => isInThisWeek(new Date(w.date))).length;
+            document.getElementById('home-workouts').innerText = weeklyWorkouts + ' 次';
+
+            // WHR计算
+            if (latestBody && latestBody.waist && latestBody.hip) {
+                const whr = (latestBody.waist / latestBody.hip).toFixed(2);
+                document.getElementById('whr-val').innerText = whr;
+                if (whr < 0.8) {
+                    document.getElementById('whr-status').innerText = '✨ 完美腰臀比';
+                } else if (whr <= 0.85) {
+                    document.getElementById('whr-status').innerText = '🌸 标准健康型';
+                } else {
+                    document.getElementById('whr-status').innerText = '💡 建议加强核心训练';
+                }
+            }
+
+            // 更新运动统计
+            updateWorkoutStats();
+            // 检查成就解锁
+            checkBadges(streak, lost, appData.workoutLogs.length);
+        }
+
+        function calculateStreak() {
+            if (appData.dailyLogs.length === 0) return 0;
+            return appData.dailyLogs.length; // 简易连续计数
+        }
+
+        function isInThisWeek(date) {
+            const now = new Date();
+            const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+            return date >= startOfWeek;
+        }
+
+        // ------------------ 模块 2：身体数据 ------------------
+        function saveBodyData() {
+            const date = document.getElementById('bodyDate').value;
+            const weight = parseFloat(document.getElementById('bodyWeight').value);
+            const waist = parseFloat(document.getElementById('bodyWaist').value) || null;
+            const hip = parseFloat(document.getElementById('bodyHip').value) || null;
+
+            if (!weight) return alert('请填入体重！');
+
+            appData.bodyLogs.push({ date, weight, waist, hip });
+            appData.bodyLogs.sort((a,b) => new Date(a.date) - new Date(b.date));
+            saveData();
+            alert('身体数据保存成功！🌸');
+        }
+
+        let chartInstance = null;
+        function renderChart() {
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            const labels = appData.bodyLogs.map(l => l.date.slice(5));
+            const weights = appData.bodyLogs.map(l => l.weight);
+
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '体重 (kg)',
+                        data: weights,
+                        borderColor: '#FF85A1',
+                        backgroundColor: 'rgba(255, 133, 161, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        // ------------------ 模块 3：每日打卡 ------------------
+        function saveDailyLog() {
+            const date = document.getElementById('dailyDate').value;
+            const water = parseInt(document.getElementById('waterIntake').value) || 0;
+            
+            const existingIdx = appData.dailyLogs.findIndex(l => l.date === date);
+            const logObj = { date, water };
+
+            if (existingIdx >= 0) appData.dailyLogs[existingIdx] = logObj;
+            else appData.dailyLogs.push(logObj);
+
+            saveData();
+            alert('今天打卡成功，小狸辛苦啦！✨');
+        }
+
+        function addWater(amount) {
+            let input = document.getElementById('waterIntake');
+            input.value = parseInt(input.value || 0) + amount;
+        }
+
+        // ------------------ 模块 4：运动记录 ------------------
+        function saveWorkout() {
+            const date = document.getElementById('workoutDate').value;
+            const type = document.getElementById('workoutType').value;
+            const duration = parseInt(document.getElementById('workoutDuration').value) || 0;
+            const calories = parseInt(document.getElementById('workoutCalories').value) || 0;
+
+            appData.workoutLogs.push({ date, type, duration, calories });
+            saveData();
+            alert('运动记录成功，太棒啦！💪');
+        }
+
+        function updateWorkoutStats() {
+            let totalDuration = 0, totalCal = 0, aerobic = 0, strength = 0;
+            appData.workoutLogs.forEach(w => {
+                totalDuration += w.duration;
+                totalCal += w.calories;
+                if (w.type === '有氧') aerobic++;
+                if (w.type === '力量') strength++;
+            });
+
+            document.getElementById('stat-workout-count').innerText = appData.workoutLogs.length + ' 次';
+            document.getElementById('stat-workout-time').innerText = totalDuration + ' 分钟';
+            document.getElementById('stat-workout-cal').innerText = totalCal + ' kcal';
+            document.getElementById('stat-workout-ratio').innerText = `${aerobic} : ${strength}`;
+        }
+
+        // ------------------ 模块 5：目标管理 ------------------
+        function saveGoals() {
+            appData.goals.start = parseFloat(document.getElementById('startWeight').value) || 60;
+            appData.goals.target = parseFloat(document.getElementById('targetWeightInput').value) || 50;
+            appData.goals.date = document.getElementById('targetDate').value;
+            saveData();
+            alert('减脂目标已设定！目标就在前方，加油！🎯');
+        }
+
+        // ------------------ 模块 6：减脂周报分析 ------------------
+        function generateReport() {
+            const reportEl = document.getElementById('ai-report');
+            const totalLogs = appData.bodyLogs.length;
+
+            if (totalLogs === 0) {
+                reportEl.innerHTML = '暂无足够数据生成报告，请先去【身体数据】记录第一次体重吧！🌸';
+                return;
+            }
+
+            const latest = appData.bodyLogs[appData.bodyLogs.length - 1].weight;
+            const first = appData.bodyLogs[0].weight;
+            const diff = (first - latest).toFixed(1);
+
+            let advice = `<p>🍓 <b>减脂进度总结：</b> 你已累计记录 ${totalLogs} 次身体数据，累计成功掉秤 <b>${diff} kg</b>！</p>`;
+            
+            if (diff > 0) {
+                advice += `<p>✅ <b>状态评估：</b> 减脂节奏非常健康，继续保持当前的饮食和运动搭配。</p>`;
+            } else {
+                advice += `<p>💡 <b>平台期/调整建议：</b> 体重变化较小，不要灰心！可以尝试增加 15 分钟有氧运动，或适当提高蛋白质摄入量哦～</p>`;
+            }
+
+            advice += `<p style="margin-top:10px; color:var(--primary-pink);"><b>🌸 下周温柔小建议：</b><br>1. 每日饮水量尽量保持在 1800ml 以上。<br>2. 保持每周 2-3 次力量训练，身材线条会更完美！</p>`;
+
+            reportEl.innerHTML = advice;
+        }
+
+        // ------------------ 模块 7：成就徽章 ------------------
+        function checkBadges(streak, lost, workouts) {
+            if (streak >= 3) document.getElementById('badge-streak-3').classList.add('unlocked');
+            if (streak >= 7) document.getElementById('badge-streak-7').classList.add('unlocked');
+            if (lost >= 1.0) document.getElementById('badge-lost-1').classList.add('unlocked');
+            if (lost >= 3.0) document.getElementById('badge-lost-3').classList.add('unlocked');
+            if (workouts >= 5) document.getElementById('badge-workout-5').classList.add('unlocked');
+        }
+
+        // 页面初始化
+        window.onload = loadData;
+    </script>
+</body>
+</html>
